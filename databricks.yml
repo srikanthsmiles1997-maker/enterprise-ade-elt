@@ -3,8 +3,10 @@ bundle:
 
 include:
   - config/dev/environment.yml
+  - resources/*.job.yml
 
 variables:
+
   environment:
     description: Deployment environment
 
