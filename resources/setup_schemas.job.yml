@@ -1,0 +1,30 @@
+resources:
+  jobs:
+    setup_schemas_job:
+
+      name: ecom-setup-schemas
+
+      description: Creates required Unity Catalog schemas
+
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: environment
+          default: ${var.environment}
+
+        - name: catalog_name
+          default: ${var.catalog_name}
+
+      tasks:
+        - task_key: setup_schemas
+
+          description: Initialize medallion architecture schemas
+
+          notebook_task:
+            notebook_path: ../notebooks/setup/00_setup_schemas.ipynb
+
+          timeout_seconds: 600
+
+          max_retries: 1
+
+          min_retry_interval_millis: 60000
