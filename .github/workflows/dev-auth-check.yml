@@ -1,4 +1,4 @@
-name: Validate DEV Databricks Authentication
+name: Validate DEV Databricks Authentication and Bundle
 
 on:
   push:
@@ -6,39 +6,53 @@ on:
       - feature/catalog-setup
     paths:
       - .github/workflows/dev-auth-check.yml
+      - databricks.yml
+      - config/**
+      - resources/**
+      - notebooks/**
+      - src/**
+      - metadata/**
+      - sql/**
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
-  validate-authentication:
+  validate-databricks:
     runs-on: ubuntu-latest
 
     env:
       DATABRICKS_HOST: ${{ vars.DEV_DATABRICKS_HOST }}
       DATABRICKS_AUTH_TYPE: azure-cli
       EXPECTED_CLIENT_ID: ${{ vars.DEV_AZURE_CLIENT_ID }}
+      BUNDLE_TARGET: dev
 
     steps:
 
-      # Step 1: Install Databricks CLI
+      # Step 1: Checkout GitHub repository
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      # Step 2: Install Databricks CLI
       - name: Install Databricks CLI
         uses: databricks/setup-cli@v1.30.0
 
-      # Step 2: Authenticate with Azure using OIDC
+      # Step 3: Authenticate with Azure using OIDC
       - name: Authenticate with Azure
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
         with:
           client-id: ${{ vars.DEV_AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.DEV_AZURE_TENANT_ID }}
           allow-no-subscriptions: true
 
-      # Step 3: Verify CLI installation
+      # Step 4: Verify Databricks CLI installation
       - name: Verify Databricks CLI
         run: databricks version
 
-      # Step 4: Verify Databricks workspace authentication
+      # Step 5: Verify Databricks authentication
       - name: Verify Databricks authentication
         shell: bash
         run: |
@@ -56,3 +70,28 @@ jobs:
              == ($expected | ascii_downcase)' > /dev/null
 
           echo "Databricks authentication successful"
+
+      # Step 6: Verify bundle configuration files
+      - name: Verify bundle configuration files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking bundle configuration files..."
+
+          test -f databricks.yml
+          test -f "config/${BUNDLE_TARGET}/environment.yml"
+
+          echo "Bundle configuration files found"
+
+      # Step 7: Validate Databricks bundle
+      - name: Validate Databricks DEV bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Validating bundle for environment ${BUNDLE_TARGET}"
+
+          databricks bundle validate --target "$BUNDLE_TARGET"
+
+          echo "Databricks bundle validation successful"
