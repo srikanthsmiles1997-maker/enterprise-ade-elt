@@ -1,0 +1,18 @@
+bundle:
+  name: enterprise-ade-elt
+
+include:
+  - config/dev/environment.yml
+
+variables:
+  environment:
+    description: Deployment environment
+
+  catalog_name:
+    description: Unity Catalog name
+
+  landing_external_location:
+    description: External location for source files
+
+  managed_external_location:
+    description: External location for managed table storage
