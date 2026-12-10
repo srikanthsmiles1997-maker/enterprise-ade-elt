@@ -1,0 +1,10 @@
+targets:
+  dev:
+    mode: development
+    default: true
+
+    variables:
+      environment: dev
+      catalog_name: ecom_dev
+      landing_external_location: ecom_dev_landing
+      managed_external_location: ecom_dev_managed
