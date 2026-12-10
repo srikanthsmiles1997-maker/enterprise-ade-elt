@@ -1,0 +1,52 @@
+name: E-commerce CI
+
+on:
+  push:
+    branches: ['feature/**', develop, main]
+
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-structure:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate project folders
+        shell: python
+        run: |
+          from pathlib import Path
+
+          required = [
+              "notebooks/setup",
+              "notebooks/bronze",
+              "notebooks/silver",
+              "notebooks/gold",
+              "src/common",
+              "src/utils",
+              "config/dev",
+              "config/test",
+              "config/prod",
+              "tests/unit",
+              "tests/integration",
+              "metadata",
+              "sql",
+              "resources",
+              "adf",
+              "docs"
+          ]
+
+          missing = [p for p in required if not Path(p).is_dir()]
+
+          if missing:
+              raise SystemExit("Missing folders: " + ", ".join(missing))
+
+          print(f"All {len(required)} required folders are present.")

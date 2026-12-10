@@ -1,0 +1,29 @@
+name: Check GitHub OIDC Identity
+
+on:
+  push:
+    branches:
+      - feature/catalog-setup
+    paths:
+      - .github/workflows/oidc-check.yml
+
+permissions:
+  id-token: write
+
+jobs:
+  check-identity:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display OIDC subject
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const token = await core.getIDToken()
+
+            const claims = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url')
+            )
+
+            console.log("Subject:", claims.sub)
+            console.log("Issuer:", claims.iss)
