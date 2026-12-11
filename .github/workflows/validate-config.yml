@@ -1,0 +1,38 @@
+name: E-commerce configuration CI
+
+on:
+  push:
+    branches:
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  validate-config:
+
+    name: Validate project configuration
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    steps:
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Install YAML parser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ci"
+          "$RUNNER_TEMP/ci/bin/python" -m pip install PyYAML==6.0.3
+
+      - name: Check bundle, jobs and feeds
+        run: |
+          "$RUNNER_TEMP/ci/bin/python" tests/validate_config.py
