@@ -92,6 +92,16 @@ def check_bundle():
             f"{target} must use mode: {expected_mode}"
         )
 
+        for job in (config.get("resources") or {}).get("jobs", {}).values():
+            for grant in job.get("permissions", []):
+                principal = grant.get("service_principal_name", "")
+                if principal.startswith("${var."):
+                    name = principal[len("${var."):-1]
+                    require(
+                        values.get(name),
+                        f"{target}: permission uses empty variable {name}"
+                    )
+
         print(f"PASS: {target.upper()} configuration")
 
 

@@ -18,3 +18,9 @@ variables:
 
   managed_external_location:
     description: External location for managed table storage
+
+  adf_service_principal_id:
+    description: >
+      Application ID of the Azure Data Factory managed identity that may
+      start the pipeline job (CAN_MANAGE_RUN). Set per target.
+    default: ""

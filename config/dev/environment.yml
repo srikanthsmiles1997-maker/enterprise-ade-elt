@@ -8,3 +8,14 @@ targets:
       catalog_name: ecom_dev
       landing_external_location: ecom_dev_landing
       managed_external_location: ecom_dev_managed
+      # Application ID of the DEV Azure Data Factory managed identity (adfecom27).
+      adf_service_principal_id: 37a2aa9f-128c-47b4-8110-efd03550d4eb
+
+    resources:
+      jobs:
+        retail_sales_pipeline_job:
+          # Lets ADF start the pipeline. Bundle-managed jobs can't have
+          # permissions edited in the UI, so they are declared here.
+          permissions:
+            - service_principal_name: ${var.adf_service_principal_id}
+              level: CAN_MANAGE_RUN
