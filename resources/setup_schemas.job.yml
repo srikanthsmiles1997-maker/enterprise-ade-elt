@@ -4,11 +4,14 @@ resources:
 
       name: ecom-setup-schemas
 
-      description: Creates required Unity Catalog schemas
+      description: >
+        Initialize Unity Catalog schemas and metadata tables
+        for the E-commerce ELT framework.
 
       max_concurrent_runs: 1
 
       parameters:
+
         - name: environment
           default: ${var.environment}
 
@@ -16,12 +19,33 @@ resources:
           default: ${var.catalog_name}
 
       tasks:
+
+        # Task 1: Create Unity Catalog schemas
         - task_key: setup_schemas
 
           description: Initialize medallion architecture schemas
 
           notebook_task:
             notebook_path: ../notebooks/setup/00_setup_schemas.ipynb
+
+          timeout_seconds: 600
+
+          max_retries: 1
+
+          min_retry_interval_millis: 60000
+
+        # Task 2: Create feed configuration table
+        - task_key: setup_feed_config
+
+          description: Create and validate the feed configuration table
+
+          depends_on:
+            - task_key: setup_schemas
+
+          run_if: ALL_SUCCESS
+
+          notebook_task:
+            notebook_path: ../notebooks/setup/01_setup_feed_config.ipynb
 
           timeout_seconds: 600
 
