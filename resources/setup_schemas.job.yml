@@ -52,3 +52,15 @@ resources:
           timeout_seconds: 600
           max_retries: 1
           min_retry_interval_millis: 60000
+
+        # Task 4: Create the Bronze file audit table
+        - task_key: setup_file_audit
+          description: Create the file audit table for Bronze ingestion
+          depends_on:
+            - task_key: setup_schemas
+          run_if: ALL_SUCCESS
+          notebook_task:
+            notebook_path: ../notebooks/setup/03_setup_file_audit.ipynb
+          timeout_seconds: 600
+          max_retries: 1
+          min_retry_interval_millis: 60000
