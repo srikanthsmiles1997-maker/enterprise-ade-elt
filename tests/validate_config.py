@@ -56,32 +56,44 @@ def check_bundle():
 
         included.update(matches)
 
-    env = ROOT / "config/dev/environment.yml"
+    for target in ("dev", "test", "prod"):
 
-    require(
-        env in included,
-        "DEV config missing from bundle includes"
-    )
+        env = ROOT / f"config/{target}/environment.yml"
 
-    values = read_yaml(env)["targets"]["dev"]["variables"]
+        require(
+            env in included,
+            f"{target.upper()} config missing from bundle includes"
+        )
 
-    require(
-        values["environment"] == "dev",
-        "Expected environment=dev"
-    )
+        config = read_yaml(env)["targets"][target]
 
-    require(
-        values["catalog_name"] == "ecom_dev",
-        "Expected catalog_name=ecom_dev"
-    )
+        values = config["variables"]
 
-    for key in (
-        "landing_external_location",
-        "managed_external_location"
-    ):
-        require(values.get(key), f"Missing DEV variable: {key}")
+        require(
+            values["environment"] == target,
+            f"Expected environment={target}"
+        )
 
-    print("PASS: DEV configuration")
+        require(
+            values["catalog_name"] == f"ecom_{target}",
+            f"Expected catalog_name=ecom_{target}"
+        )
+
+        for key in (
+            "landing_external_location",
+            "managed_external_location"
+        ):
+            require(values.get(key), f"Missing {target} variable: {key}")
+
+        expected_mode = "development" if target == "dev" else "production"
+
+        require(
+            config.get("mode") == expected_mode,
+            f"{target} must use mode: {expected_mode}"
+        )
+
+        print(f"PASS: {target.upper()} configuration")
+
 
     jobs = sorted(
         (ROOT / "resources").glob("*.job.yml")
@@ -109,10 +121,8 @@ def check_bundle():
 
             check_job(name, job, path)
 
-    require(
-        "setup_schemas_job" in seen,
-        "Missing setup_schemas_job"
-    )
+    for required in ("setup_schemas_job", "retail_sales_pipeline_job"):
+        require(required in seen, f"Missing {required}")
 
 
 # Validate Databricks job definitions
@@ -174,6 +184,27 @@ def check_job(name, job, path):
             "setup_schemas" in graph.get("setup_feed_config", []),
             "setup_feed_config must depend on setup_schemas"
         )
+
+    if name == "setup_schemas_job":
+
+        require(
+            "setup_schemas" in graph.get("setup_pipeline_tables", []),
+            "setup_pipeline_tables must depend on setup_schemas"
+        )
+
+    if name == "retail_sales_pipeline_job":
+
+        layers = (
+            "bronze_ingest",
+            "silver_retail_sales",
+            "gold_retail_sales_kpis"
+        )
+
+        for upstream, downstream in zip(layers, layers[1:]):
+            require(
+                upstream in graph.get(downstream, []),
+                f"{downstream} must depend on {upstream}"
+            )
 
     print(f"PASS: {name} | valid task order: {order}")
 

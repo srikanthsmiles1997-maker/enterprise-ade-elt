@@ -64,3 +64,17 @@ resources:
           timeout_seconds: 600
           max_retries: 1
           min_retry_interval_millis: 60000
+
+        # Task 5: Create ops, Silver and Gold tables for the pipeline
+        - task_key: setup_pipeline_tables
+          description: Create watermark, data quality, Silver and Gold tables
+          depends_on:
+            - task_key: setup_schemas
+          run_if: ALL_SUCCESS
+          notebook_task:
+            notebook_path: ../notebooks/setup/04_setup_pipeline_tables.ipynb
+            base_parameters:
+              src_path: "${workspace.file_path}/src"
+          timeout_seconds: 600
+          max_retries: 1
+          min_retry_interval_millis: 60000

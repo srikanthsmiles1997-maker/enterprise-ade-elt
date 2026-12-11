@@ -1,0 +1,5 @@
+# Local and CI test dependencies. Databricks runtimes already provide PySpark.
+PyYAML==6.0.3
+pyspark==4.0.1
+pytest==8.4.2
+delta-spark==4.0.0

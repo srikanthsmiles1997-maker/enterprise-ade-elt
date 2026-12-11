@@ -36,3 +36,30 @@ jobs:
       - name: Check bundle, jobs and feeds
         run: |
           "$RUNNER_TEMP/ci/bin/python" tests/validate_config.py
+
+  unit-tests:
+
+    name: Run unit and integration tests
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 25
+
+    steps:
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ci"
+          "$RUNNER_TEMP/ci/bin/python" -m pip install -r requirements-dev.txt
+
+      - name: Run unit and integration tests
+        run: |
+          # PySpark 4 needs Java 17 or later, which the runner image provides.
+          # Integration tests run every notebook on local Spark + Delta.
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          "$RUNNER_TEMP/ci/bin/python" -m pytest -q tests
