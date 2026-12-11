@@ -1,0 +1,16 @@
+{
+  "feed_id": "retail_sales",
+  "source_system": "ecommerce",
+  "source_format": "csv",
+  "source_path_pattern": "delivery_date=*/revision=*/sales_day_*.csv",
+  "read_options": {
+    "header": "true",
+    "enforceSchema": "false",
+    "delimiter": ","
+  },
+  "schema_version": 1,
+  "ingestion_mode": "FILE_INCREMENTAL",
+  "target_schema": "bronze",
+  "target_table": "retail_sales",
+  "is_active": true
+}
