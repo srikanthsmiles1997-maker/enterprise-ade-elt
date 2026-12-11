@@ -122,3 +122,15 @@ jobs:
 
           databricks bundle summary \
             --target "$BUNDLE_TARGET"
+
+      # Step 11: Create or update schemas, feed config and pipeline tables.
+      # Enable by setting the repository variable RUN_SETUP_AFTER_DEPLOY=true
+      # once the DEV catalog and external locations exist.
+      - name: Run setup job
+        if: ${{ vars.RUN_SETUP_AFTER_DEPLOY == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          databricks bundle run setup_schemas_job \
+            --target "$BUNDLE_TARGET"

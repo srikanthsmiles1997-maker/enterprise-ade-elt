@@ -1,0 +1,83 @@
+resources:
+  jobs:
+    retail_sales_pipeline_job:
+      name: ecom-retail-sales-pipeline
+
+      description: >
+        Medallion pipeline for the retail_sales feed: ingest new landing files
+        into Bronze, clean and validate them into Silver, and refresh the Gold
+        daily sales, product and store KPIs.
+
+      max_concurrent_runs: 1
+
+      # Paused by default. Bundle development mode also pauses schedules.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+
+      parameters:
+        - name: environment
+          default: ${var.environment}
+
+        - name: catalog_name
+          default: ${var.catalog_name}
+
+        - name: feed_id
+          default: retail_sales
+
+        - name: landing_external_location
+          default: ${var.landing_external_location}
+
+        # Optional override for the landing base, for example a UC volume path.
+        - name: landing_root
+          default: ""
+
+        - name: max_reject_pct
+          default: "5"
+
+        - name: full_refresh
+          default: "false"
+
+      tasks:
+        # Task 1: Load new landing files into Bronze and audit each file
+        - task_key: bronze_ingest
+          description: Ingest new landing files for the feed into Bronze
+          notebook_task:
+            notebook_path: ../notebooks/bronze/01_ingest_landing_files.ipynb
+            base_parameters:
+              run_id: "{{job.run_id}}"
+              src_path: "${workspace.file_path}/src"
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 60000
+
+        # Task 2: Clean, type, validate and de-duplicate into Silver
+        - task_key: silver_retail_sales
+          description: Build silver.retail_sales with data quality checks
+          depends_on:
+            - task_key: bronze_ingest
+          run_if: ALL_SUCCESS
+          notebook_task:
+            notebook_path: ../notebooks/silver/01_retail_sales_silver.ipynb
+            base_parameters:
+              run_id: "{{job.run_id}}"
+              src_path: "${workspace.file_path}/src"
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 60000
+
+        # Task 3: Refresh Gold KPIs for the sale dates that changed
+        - task_key: gold_retail_sales_kpis
+          description: Refresh Gold daily sales, product and store KPIs
+          depends_on:
+            - task_key: silver_retail_sales
+          run_if: ALL_SUCCESS
+          notebook_task:
+            notebook_path: ../notebooks/gold/01_retail_sales_kpis.ipynb
+            base_parameters:
+              run_id: "{{job.run_id}}"
+              src_path: "${workspace.file_path}/src"
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 60000

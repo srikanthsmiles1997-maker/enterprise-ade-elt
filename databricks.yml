@@ -2,7 +2,7 @@ bundle:
   name: enterprise-ade-elt
 
 include:
-  - config/dev/environment.yml
+  - config/*/environment.yml
   - resources/*.job.yml
 
 variables:
