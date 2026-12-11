@@ -46,6 +46,9 @@ resources:
           run_if: ALL_SUCCESS
           notebook_task:
             notebook_path: ../notebooks/setup/02_sync_feed_config.ipynb
+            base_parameters:
+              feed_config_dir: "${workspace.file_path}/metadata/feeds"
+              sync_mode: "apply"
           timeout_seconds: 600
           max_retries: 1
           min_retry_interval_millis: 60000
