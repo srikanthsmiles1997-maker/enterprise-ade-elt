@@ -1,0 +1,19 @@
+targets:
+  test:
+    mode: production
+
+    # The host comes from DATABRICKS_HOST (set by the deploy workflow).
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+    variables:
+      environment: test
+      catalog_name: ecom_test
+      landing_external_location: ecom_test_landing
+      managed_external_location: ecom_test_managed
+
+    resources:
+      jobs:
+        retail_sales_pipeline_job:
+          schedule:
+            pause_status: PAUSED

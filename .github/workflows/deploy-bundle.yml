@@ -1,0 +1,103 @@
+name: Deploy Databricks Bundle (reusable)
+
+# Called by deploy-test.yml and deploy-prod.yml. Runs in a GitHub
+# environment, so the Azure federated credential subject is
+# repo:<owner>/<repo>:environment:<name>.
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: Bundle target (test or prod)
+        required: true
+        type: string
+      github_environment:
+        description: GitHub environment that holds the variables and approvals
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+
+    name: Deploy to ${{ inputs.target }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    environment: ${{ inputs.github_environment }}
+
+    concurrency:
+      group: ecom-${{ inputs.target }}-deployment
+      cancel-in-progress: false
+
+    env:
+      # Set these as variables on the GitHub environment.
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_AUTH_TYPE: azure-cli
+      EXPECTED_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      BUNDLE_TARGET: ${{ inputs.target }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@v1.30.0
+
+      - name: Authenticate with Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Verify Databricks authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$DATABRICKS_HOST" || { echo "DATABRICKS_HOST is not set on this environment"; exit 1; }
+
+          identity=$(databricks current-user me --output json)
+
+          echo "$identity" | jq '{displayName, active}'
+
+          echo "$identity" | jq -e \
+            --arg expected "$EXPECTED_CLIENT_ID" \
+            '((.applicationId // .userName // "") | ascii_downcase)
+             == ($expected | ascii_downcase)' > /dev/null
+
+      - name: Verify configuration files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f databricks.yml
+          test -f "config/${BUNDLE_TARGET}/environment.yml"
+
+      - name: Validate Databricks bundle
+        run: databricks bundle validate --target "$BUNDLE_TARGET"
+
+      - name: Preview deployment changes
+        run: databricks bundle plan --target "$BUNDLE_TARGET"
+
+      - name: Deploy bundle
+        run: |
+          databricks bundle deploy \
+            --target "$BUNDLE_TARGET" \
+            --fail-on-active-runs
+
+      - name: Run setup job
+        if: ${{ vars.RUN_SETUP_AFTER_DEPLOY == 'true' }}
+        run: databricks bundle run setup_schemas_job --target "$BUNDLE_TARGET"
+
+      - name: Display deployment summary
+        run: databricks bundle summary --target "$BUNDLE_TARGET"

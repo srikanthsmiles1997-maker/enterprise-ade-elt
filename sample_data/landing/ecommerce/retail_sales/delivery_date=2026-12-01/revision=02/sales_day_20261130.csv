@@ -1,0 +1,6 @@
+transaction_id,line_number,transaction_ts,store_id,product_id,customer_id,quantity,unit_price,discount_amount,currency,payment_method
+T1001,1,2026-11-30 09:15:00,S01,P100,C001,2,19.99,0,USD,card
+T1001,2,2026-11-30 09:15:00,S01,P200,C001,1,5.50,0.50,USD,card
+T1002,1,2026-11-30 10:02:11,S02,P100,C002,4,19.99,5.00,USD,cash
+T1003,1,2026-11-30 11:45:00,S01,P300,,1,120.00,,USD,card
+T1004,1,2026-11-30 12:00:00,S02,P200,C003,2,5.50,0,USD,card

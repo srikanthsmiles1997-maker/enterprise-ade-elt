@@ -1,0 +1,19 @@
+name: Deploy Databricks Bundle to TEST
+
+# Every push to main (a merged release PR from develop) deploys to TEST.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-test:
+    uses: ./.github/workflows/deploy-bundle.yml
+    with:
+      target: test
+      github_environment: test
