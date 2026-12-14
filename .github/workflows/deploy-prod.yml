@@ -1,7 +1,8 @@
 name: Deploy Databricks Bundle to PROD
 
 # Manual only. Add required reviewers to the "prod" GitHub environment so
-# every PROD deployment waits for approval.
+# every PROD deployment waits for approval. Set the repository variable
+# PROD_DEPLOY_ENABLED=true once PROD is set up (guide Part C).
 on:
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   deploy-prod:
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' && vars.PROD_DEPLOY_ENABLED == 'true' }}
     uses: ./.github/workflows/deploy-bundle.yml
     with:
       target: prod

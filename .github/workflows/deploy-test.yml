@@ -1,6 +1,9 @@
 name: Deploy Databricks Bundle to TEST
 
-# Every push to main (a merged release PR from develop) deploys to TEST.
+# Every push to main (a merged release PR from develop) deploys to TEST,
+# once TEST exists: set the repository variable TEST_DEPLOY_ENABLED=true
+# after finishing Part C of docs/hands_on_setup_guide.md. Until then the
+# job is skipped instead of failing.
 on:
   push:
     branches:
@@ -13,6 +16,7 @@ permissions:
 
 jobs:
   deploy-test:
+    if: ${{ vars.TEST_DEPLOY_ENABLED == 'true' }}
     uses: ./.github/workflows/deploy-bundle.yml
     with:
       target: test
