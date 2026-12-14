@@ -46,5 +46,6 @@ python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 ## Docs
 
+- [Project overview: what it does end to end and which tech is used for what](docs/project_overview.md)
 - [Pipeline design](docs/retail_sales_pipeline.md)
 - [Hands-on setup guide: Databricks and ADF](docs/hands_on_setup_guide.md)
