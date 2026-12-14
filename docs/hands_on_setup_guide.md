@@ -188,7 +188,8 @@ The repo is ready (`config/test`, `config/prod`, `deploy-test.yml`, `deploy-prod
     Add the same grants as in step 3, on `ecom_test` and `ecom_test_landing`.
 14. **Federated credentials**: Entra ID → App registrations → the GitHub app → **Certificates & secrets → Federated credentials → Add** → *GitHub Actions deploying Azure resources*, org `srikanthsmiles1997-maker`, repo `enterprise-ade-elt`, entity **Environment**, name `test`. Repeat for `prod`.
 15. **GitHub environments**: **Settings → Environments** → create `test` and `prod`, each with variables `DATABRICKS_HOST`, `AZURE_CLIENT_ID` and `AZURE_TENANT_ID` (plus `RUN_SETUP_AFTER_DEPLOY=true` if wanted). On `prod`, add yourself as a required reviewer and limit deployment branches to `main`.
-16. **Promote**: merge a PR from develop into main, and `Deploy Databricks Bundle to TEST` runs. For PROD, go to **Actions → Deploy Databricks Bundle to PROD → Run workflow** on `main` and approve it. Then repeat steps 4–12 for that environment. For ADF in TEST or PROD, also set `adf_service_principal_id` in that target's config, the same way as for dev.
+16. **Switch the deploys on**: add repository variables `TEST_DEPLOY_ENABLED=true` and `PROD_DEPLOY_ENABLED=true`. Until then, those workflows are skipped.
+17. **Promote**: merge a PR from develop into main, and `Deploy Databricks Bundle to TEST` runs. For PROD, go to **Actions → Deploy Databricks Bundle to PROD → Run workflow** on `main` and approve it. Then repeat steps 4–12 for that environment. For ADF in TEST or PROD, also set `adf_service_principal_id` in that target's config, the same way as for dev.
 
 ---
 
